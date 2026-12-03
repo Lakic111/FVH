@@ -1,5 +1,3 @@
-// Smoke: a small 4x4 image and a 2x2 template with one known peak.
-// The template equals the image window at (u=1, v=1), so the result there must be 0x80000000.
 class ncc_smoke_seq extends ncc_base_seq;
 
    `uvm_object_utils(ncc_smoke_seq)
@@ -37,7 +35,6 @@ class ncc_smoke_seq extends ncc_base_seq;
       foreach (res[i])
          `uvm_info("SMOKE", $sformatf("result[%0d] = 0x%08x", i, res[i]), UVM_LOW)
 
-      // peak at (1,1) = index 4; all other values must be smaller
       if (res[4] !== 32'h8000_0000)
          `uvm_error("SMOKE", $sformatf("at (1,1) expected 0x80000000, got 0x%08x", res[4]))
       foreach (res[i])

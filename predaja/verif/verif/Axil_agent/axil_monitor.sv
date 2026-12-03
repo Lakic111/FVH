@@ -1,8 +1,3 @@
-// Monitor -- on every rising clock edge it watches S00, builds transactions and
-// sends them to the scoreboard. Coverage of the registers is collected here too.
-//
-// A write is complete when the response (B channel) is seen: by then the address
-// and the data have arrived. The AW/W order is measured by the cycle in which VALID was first raised.
 class axil_monitor extends uvm_monitor;
 
    `uvm_component_utils(axil_monitor)
@@ -18,13 +13,11 @@ class axil_monitor extends uvm_monitor;
    bit [31 : 0] wr_data;
    bit [3 : 0]  wr_strb;
 
-   // --- coverage fields ---
-   int unsigned img_w, img_h, tmp_w, tmp_h;  // last written dimensions
-   bit          start;                       // bit 0 of the CTRL write
-   bit          busy, done;                  // from the last STATUS read
+   int unsigned img_w, img_h, tmp_w, tmp_h;
+   bit          start;
+   bit          busy, done;
    order_e      cov_order;
 
-   // Image and template dimensions at the moment the core is started.
    covergroup cg_dims;
       option.per_instance = 1;
       cp_img_w : coverpoint img_w {
@@ -43,7 +36,6 @@ class axil_monitor extends uvm_monitor;
          bins min = {1}; bins below = {[2:14]}; bins coarse = {15};
          bins above = {[16:29]}; bins max = {30};
       }
-      // the template cannot be larger than the image, so these combinations do not exist
       x_img_tmp : cross cp_img_w, cp_tmp_w {
          ignore_bins impossible_min   = binsof(cp_img_w.min) && !binsof(cp_tmp_w.min);
          ignore_bins impossible_below = binsof(cp_img_w.below) &&
@@ -51,7 +43,6 @@ class axil_monitor extends uvm_monitor;
       }
    endgroup
 
-   // CTRL write against the core state (start while the core is busy = test T7).
    covergroup cg_ctrl;
       option.per_instance = 1;
       cp_start : coverpoint start { bins no = {0}; bins yes = {1}; }
@@ -61,7 +52,6 @@ class axil_monitor extends uvm_monitor;
       x_start_done : cross cp_start, cp_done;
    endgroup
 
-   // Every register write: AW/W order.
    covergroup cg_axil;
       option.per_instance = 1;
       cp_order : coverpoint cov_order;
@@ -90,7 +80,6 @@ class axil_monitor extends uvm_monitor;
       end
    endtask : run_phase
 
-   // Based on the cycles in which AWVALID and WVALID were raised.
    function order_e get_order();
       if (aw_cycle < w_cycle) return ORDER_AW_FIRST;
       if (aw_cycle > w_cycle) return ORDER_W_FIRST;

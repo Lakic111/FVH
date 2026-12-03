@@ -1,4 +1,3 @@
-// Directed cases for coverage and memory behaviour.
 class test_cov extends test_base;
 
    `uvm_component_utils(test_cov)

@@ -1,4 +1,4 @@
-// Agent -- the monitor is always built, the driver and sequencer only in active mode.
+//Agent-monitor je uvek aktivan
 class axil_agent extends uvm_agent;
 
    axil_driver    drv;
@@ -31,7 +31,7 @@ class axil_agent extends uvm_agent;
       end
    endfunction : build_phase
 
-   function void connect_phase(uvm_phase phase);
+   function void connect_phase(uvm_phase phase); //povezuje driver i sekvencer
       super.connect_phase(phase);
       if (cfg.is_active == UVM_ACTIVE)
          drv.seq_item_port.connect(seqr.seq_item_export);

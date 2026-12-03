@@ -1,8 +1,3 @@
-// Scoreboard -- receives only what the two monitors saw on the buses.
-//   1. writes to the image and template regions fill a copy of the memory (shadow)
-//   2. writes to the dimension registers store the configuration
-//   3. writing 1 to CTRL computes the expected result map (reference model)
-//   4. every read of the result region is compared with the expected map
 `uvm_analysis_imp_decl(_axil)
 `uvm_analysis_imp_decl(_axif)
 
@@ -11,17 +6,17 @@ class ncc_scoreboard extends uvm_scoreboard;
    uvm_analysis_imp_axil #(axil_item, ncc_scoreboard) port_axil;
    uvm_analysis_imp_axif #(axif_item, ncc_scoreboard) port_axif;
 
-   bit [7 : 0]  shadow_img[int];
+   bit [7 : 0]  shadow_img[int]; // kopija memorije slike i sablona
    bit [7 : 0]  shadow_tmp[int];
-   bit [31 : 0] expected[int];
+   bit [31 : 0] expected[int]; // ocekivana mapa rezultata
 
-   int unsigned img_w, img_h, tmp_w, tmp_h;
-   bit          has_prediction = 0;
-   bit          seen_done = 0;
-   bit          last_busy = 0;
+   int unsigned img_w, img_h, tmp_w, tmp_h;  // dimenzije
+   bit          has_prediction = 0; // da li je napravljena predikcija bar jednom
+   bit          seen_done = 0; // Da li je procitan STATUS
+   bit          last_busy = 0; // Busy bit iz zadnjeg procitanog STATUS-a
 
    int unsigned num_compared = 0;
-   int unsigned num_errors = 0;
+   int unsigned num_errors = 0; // Brojaci za izvestaj
 
    `uvm_component_utils(ncc_scoreboard)
 
@@ -31,7 +26,7 @@ class ncc_scoreboard extends uvm_scoreboard;
       port_axif = new("port_axif", this);
    endfunction
 
-   // Transaction from the S00 monitor.
+   // S00 Monitor
    function void write_axil(axil_item t);
       if (t.rw == WRITE) begin
          if (t.addr == REG_IMG_W) img_w = t.data[7 : 0];
@@ -39,40 +34,40 @@ class ncc_scoreboard extends uvm_scoreboard;
          if (t.addr == REG_TMP_W) tmp_w = t.data[7 : 0];
          if (t.addr == REG_TMP_H) tmp_h = t.data[7 : 0];
          if (t.addr == REG_CTRL && t.data[0] == 1) begin
-            // the core ignores start while it is running (finding N2), so there is no new prediction
+            // Ako je last_busy=1 jezgro radi
             if (last_busy)
                `uvm_info("SB", "start while the core is busy -- the core ignores it", UVM_LOW)
             else
                predict();
          end
       end
-      else if (t.addr == REG_STATUS) begin
+      else if (t.addr == REG_STATUS) begin  // bit 0 na reg_statusu je done, bit 1 je busy
          last_busy = t.data[1];
          if (t.data[0] == 1) seen_done = 1;
       end
    endfunction : write_axil
 
-   // Transaction from the S01 monitor.
+   // S01 Monitor
    function void write_axif(axif_item t);
       int region, word;
 
-      region = t.addr[16 : 15];
+      region = t.addr[16 : 15]; // 0 slika, 1 šablon, 2 rezultat, 3 nemapirano
       word   = t.addr[14 : 2];
       if (t.rw == WRITE) begin
-         // the RTL writes only when WSTRB(0) = 1
+
          if (t.strb[0] == 0) return;
          if (region == REGION_IMAGE)
             foreach (t.data[i]) shadow_img[word + i] = t.data[i][7 : 0];
          if (region == REGION_TEMPLATE)
             foreach (t.data[i]) shadow_tmp[(word + i) % TMP_WORDS] = t.data[i][7 : 0];
-         // a write to the result region is ignored (the region is read only)
+
       end
       else if (region == REGION_RESULT) begin
          compare(t, word);
       end
    endfunction : write_axif
 
-   // Core start: expected map from the shadow memory and the current dimensions.
+   // Predikcija
    function void predict();
       bit [7 : 0]  img[], tmp[];
       bit [31 : 0] res_map[];
@@ -91,7 +86,7 @@ class ncc_scoreboard extends uvm_scoreboard;
 
       ncc_model(img, tmp, res_map);
 
-      expected.delete();
+      expected.delete(); // briše stara očekivanja, pa se upisuje nova mapa
       foreach (res_map[i]) expected[i] = res_map[i];
       has_prediction = 1;
       seen_done = 0;
@@ -99,7 +94,7 @@ class ncc_scoreboard extends uvm_scoreboard;
                                 img_w, img_h, tmp_w, tmp_h, res_map.size()), UVM_LOW)
    endfunction : predict
 
-   // NCC^2 reference model -- the same computation as ncc_core.vhd, result in Q1.31.
+   // Referentni model
    function void ncc_model(bit [7 : 0] img[], bit [7 : 0] tmp[], output bit [31 : 0] res_map[]);
       int unsigned n, res_w, res_h, sum_t, sum_f;
       int          t_mean, f_mean, p, df, dt;
@@ -112,14 +107,12 @@ class ncc_scoreboard extends uvm_scoreboard;
       res_h = img_h - tmp_h + 1;
       res_map = new[res_w * res_h];
 
-      // template mean, rounded
       sum_t = 0;
       foreach (tmp[i]) sum_t = sum_t + tmp[i];
       t_mean = (sum_t + n / 2) / n;
 
       for (int v = 0; v < res_h; v++) begin
          for (int u = 0; u < res_w; u++) begin
-            // mean of the image window at (u, v)
             sum_f = 0;
             for (int y = 0; y < tmp_h; y++)
                for (int x = 0; x < tmp_w; x++)
@@ -145,7 +138,6 @@ class ncc_scoreboard extends uvm_scoreboard;
                res_map[v * res_w + u] = 0;
             end
             else begin
-               // NCC^2 = num^2 / (den_f * den_t), shifted by 31 bits (Q1.31)
                num      = sum_num;
                num_sq   = num * num;
                den_prod = sum_den_f;

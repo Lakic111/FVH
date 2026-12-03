@@ -1,4 +1,3 @@
-// Sequencer -- passes S00 transactions from the sequences to the driver.
 class axil_sequencer extends uvm_sequencer #(axil_item);
 
    `uvm_component_utils(axil_sequencer)

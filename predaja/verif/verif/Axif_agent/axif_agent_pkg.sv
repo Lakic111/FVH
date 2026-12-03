@@ -1,4 +1,3 @@
-// AXI4-Full agent (S01): item, sequencer, driver, monitor, agent.
 package axif_agent_pkg;
 
    import uvm_pkg::*;

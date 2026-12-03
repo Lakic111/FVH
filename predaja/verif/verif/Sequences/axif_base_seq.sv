@@ -1,4 +1,3 @@
-// Base of the S01 sequences: a larger array of words is split into bursts.
 class axif_base_seq extends uvm_sequence #(axif_item);
 
    `uvm_object_utils(axif_base_seq)
@@ -10,8 +9,6 @@ class axif_base_seq extends uvm_sequence #(axif_item);
       super.new(name);
    endfunction
 
-   // How many words may go into one burst starting at word 'w': at most 256 beats
-   // and without crossing a 4 KB boundary (1024 words).
    function int unsigned burst_len(int unsigned w, int unsigned remaining);
       int unsigned k;
       k = remaining;

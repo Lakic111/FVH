@@ -1,4 +1,3 @@
-// Runs on the S00 sequencer: write of one register.
 class axil_write_seq extends uvm_sequence #(axil_item);
 
    `uvm_object_utils(axil_write_seq)

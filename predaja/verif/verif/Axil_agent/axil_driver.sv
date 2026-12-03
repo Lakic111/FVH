@@ -1,6 +1,3 @@
-// Driver -- drives S00, one transaction at a time.
-// On a write the address (AW) and data (W) channels run in two threads, so the
-// item selects which channel starts first (order) and how many cycles later the other one starts (gap).
 class axil_driver extends uvm_driver #(axil_item);
 
    `uvm_component_utils(axil_driver)
@@ -39,7 +36,6 @@ class axil_driver extends uvm_driver #(axil_item);
       vif.arprot  <= 0;
    endtask : reset_signals
 
-   // --- register write ---
    task write_reg(axil_item it);
       int unsigned aw_delay = 0;
       int unsigned w_delay  = 0;
@@ -70,7 +66,6 @@ class axil_driver extends uvm_driver #(axil_item);
       vif.bready <= 0;
    endtask : write_reg
 
-   // --- register read ---
    task read_reg(axil_item it);
       vif.araddr  <= it.addr;
       vif.arvalid <= 1;

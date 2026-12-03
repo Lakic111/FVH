@@ -1,4 +1,3 @@
-// AXI4-Lite interface: S00, the control registers (6-bit address).
 `timescale 1ns/1ps
 
 interface axil_if (input logic clk, input logic rstn);

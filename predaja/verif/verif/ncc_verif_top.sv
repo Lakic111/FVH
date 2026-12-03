@@ -1,4 +1,3 @@
-// Top: 100 MHz clock, reset, one interface per bus, DUT and test start.
 `timescale 1ns/1ps
 
 module ncc_verif_top;
@@ -85,7 +84,6 @@ module ncc_verif_top;
       run_test();
    end
 
-   // clock and reset (reset lasts 10 clock cycles)
    initial begin
       clk  <= 0;
       rstn <= 0;
@@ -94,7 +92,6 @@ module ncc_verif_top;
 
    always #5 clk = ~clk;
 
-   // watchdog in case the simulation hangs
    initial begin
       #50ms;
       `uvm_fatal("TOP", "simulation did not finish in time")

@@ -1,6 +1,3 @@
-// Driver -- drives S01, one burst at a time.
-// On a write the address (AW) and data (W) channels run in two threads, so the
-// item selects which channel starts first (order) and how many cycles later the other one starts (gap).
 class axif_driver extends uvm_driver #(axif_item);
 
    `uvm_component_utils(axif_driver)
@@ -36,7 +33,6 @@ class axif_driver extends uvm_driver #(axif_item);
       vif.bready   <= 0;
       vif.arvalid  <= 0;
       vif.rready   <= 0;
-      // fixed fields: ID 0, 4 bytes per beat, INCR burst
       vif.awid     <= 0;
       vif.awsize   <= 3'b010;
       vif.awburst  <= 2'b01;
@@ -55,7 +51,6 @@ class axif_driver extends uvm_driver #(axif_item);
       vif.arregion <= 0;
    endtask : reset_signals
 
-   // --- write of one burst (len words) ---
    task write_burst(axif_item it);
       int unsigned aw_delay = 0;
       int unsigned w_delay  = 0;
@@ -91,7 +86,6 @@ class axif_driver extends uvm_driver #(axif_item);
       vif.bready <= 0;
    endtask : write_burst
 
-   // --- read of one burst ---
    task read_burst(axif_item it);
       vif.araddr  <= it.addr;
       vif.arlen   <= it.len - 1;

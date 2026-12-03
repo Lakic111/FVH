@@ -1,4 +1,3 @@
-// Environment: one agent per bus and the scoreboard. Each monitor goes to its own scoreboard port.
 class ncc_env extends uvm_env;
 
    axil_agent     axil_agt;

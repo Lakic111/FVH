@@ -1,5 +1,3 @@
-// Sequences: one write and one read sequence for each agent, and the
-// sequences that combine them into a whole job on the accelerator.
 package ncc_seq_pkg;
 
    import uvm_pkg::*;

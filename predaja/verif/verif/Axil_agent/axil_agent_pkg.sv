@@ -1,4 +1,3 @@
-// AXI4-Lite agent (S00): item, sequencer, driver, monitor, agent.
 package axil_agent_pkg;
 
    import uvm_pkg::*;

@@ -1,4 +1,3 @@
-// AXI4-Full interface: S01, the image, template and result memories (17-bit address).
 `timescale 1ns/1ps
 
 interface axif_if (input logic clk, input logic rstn);

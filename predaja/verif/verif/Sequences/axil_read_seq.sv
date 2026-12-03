@@ -1,10 +1,9 @@
-// Runs on the S00 sequencer: read of one register.
 class axil_read_seq extends uvm_sequence #(axil_item);
 
    `uvm_object_utils(axil_read_seq)
 
    bit [5 : 0]  addr;
-   bit [31 : 0] data;   // the value that was read
+   bit [31 : 0] data;
 
    function new(string name = "axil_read_seq");
       super.new(name);

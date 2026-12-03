@@ -1,4 +1,3 @@
-// The whole path through the DUT on a small example with a known result.
 class test_smoke extends test_base;
 
    `uvm_component_utils(test_smoke)

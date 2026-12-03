@@ -1,4 +1,3 @@
-// One S00 transaction: a write or a read of one register.
 class axil_item extends uvm_sequence_item;
 
    rw_e         rw;
@@ -8,7 +7,7 @@ class axil_item extends uvm_sequence_item;
    bit [1 : 0]  resp;
 
    rand order_e      order;
-   rand int unsigned gap;     // how many clock cycles the second channel is delayed
+   rand int unsigned gap;
 
    constraint c_order { order dist {ORDER_AW_FIRST := 2, ORDER_W_FIRST := 2, ORDER_SIMUL := 1}; }
    constraint c_gap   { order == ORDER_SIMUL -> gap == 0;

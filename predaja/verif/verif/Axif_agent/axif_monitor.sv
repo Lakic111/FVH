@@ -1,8 +1,3 @@
-// Monitor -- on every rising clock edge it watches S01, builds transactions and
-// sends them to the scoreboard. Coverage of the memory writes is collected here too.
-//
-// A write is complete when the response (B channel) is seen: by then the address
-// and the data have arrived. The AW/W order is measured by the cycle in which VALID was first raised.
 class axif_monitor extends uvm_monitor;
 
    `uvm_component_utils(axif_monitor)
@@ -20,13 +15,11 @@ class axif_monitor extends uvm_monitor;
    bit [31 : 0] w_words[$];
    bit [31 : 0] r_words[$];
 
-   // --- coverage fields ---
    order_e      cov_order;
-   int          cov_region;                  // 0..3 = S01 regions
+   int          cov_region;
    int unsigned cov_len;
    bit [3 : 0]  cov_strb;
 
-   // Every write: AW/W order in every region, burst length, WSTRB.
    covergroup cg_axif;
       option.per_instance = 1;
       cp_order : coverpoint cov_order;
@@ -65,7 +58,6 @@ class axif_monitor extends uvm_monitor;
       end
    endtask : run_phase
 
-   // Based on the cycles in which AWVALID and WVALID were raised.
    function order_e get_order();
       if (aw_cycle < w_cycle) return ORDER_AW_FIRST;
       if (aw_cycle > w_cycle) return ORDER_W_FIRST;
@@ -76,7 +68,6 @@ class axif_monitor extends uvm_monitor;
       axif_item it;
 
       if (vif.awvalid === 1'b1 && !aw_prev) aw_cycle = cycle;
-      // only the first beat of the burst matters for the order
       if (vif.wvalid === 1'b1 && !w_prev && w_words.size() == 0) w_cycle = cycle;
       aw_prev = (vif.awvalid === 1'b1);
       w_prev  = (vif.wvalid  === 1'b1);

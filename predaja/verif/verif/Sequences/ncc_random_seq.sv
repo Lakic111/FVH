@@ -1,4 +1,3 @@
-// Random sequence: dimensions, data and channel order depend on the seed.
 class ncc_random_seq extends ncc_base_seq;
 
    `uvm_object_utils(ncc_random_seq)

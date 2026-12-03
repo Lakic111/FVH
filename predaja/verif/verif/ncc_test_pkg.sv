@@ -1,4 +1,3 @@
-// Scoreboard, environment and tests.
 package ncc_test_pkg;
 
    import uvm_pkg::*;

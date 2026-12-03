@@ -1,4 +1,3 @@
-// Agent -- the monitor is always built, the driver and sequencer only in active mode.
 class axif_agent extends uvm_agent;
 
    axif_driver    drv;

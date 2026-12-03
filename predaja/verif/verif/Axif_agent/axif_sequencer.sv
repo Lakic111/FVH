@@ -1,4 +1,3 @@
-// Sequencer -- passes S01 transactions from the sequences to the driver.
 class axif_sequencer extends uvm_sequencer #(axif_item);
 
    `uvm_component_utils(axif_sequencer)

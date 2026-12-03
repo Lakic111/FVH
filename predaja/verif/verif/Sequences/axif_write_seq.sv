@@ -1,4 +1,3 @@
-// Runs on the S01 sequencer: write of an array of words to a region, starting at word 'word'.
 class axif_write_seq extends axif_base_seq;
 
    `uvm_object_utils(axif_write_seq)
@@ -16,7 +15,7 @@ class axif_write_seq extends axif_base_seq;
       int unsigned pos = 0;
       int unsigned k;
       while (pos < d.size()) begin
-         k  = burst_len(word + pos, d.size() - pos);
+         k  = burst_len(word + pos, d.size() - pos); //koliko reci ide u burst
          it = axif_item::type_id::create("it");
          start_item(it);
          it.rw   = WRITE;

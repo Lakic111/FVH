@@ -1,4 +1,3 @@
-// Base test: builds the environment and the configuration of each agent. The others only start a sequence.
 class test_base extends uvm_test;
 
    ncc_env    env;
@@ -19,10 +18,5 @@ class test_base extends uvm_test;
       uvm_config_db#(ncc_config)::set(this, "env", "axif_config", cfg_axif);
       env = ncc_env::type_id::create("env", this);
    endfunction : build_phase
-
-   function void end_of_elaboration_phase(uvm_phase phase);
-      super.end_of_elaboration_phase(phase);
-      uvm_top.print_topology();
-   endfunction : end_of_elaboration_phase
 
 endclass : test_base

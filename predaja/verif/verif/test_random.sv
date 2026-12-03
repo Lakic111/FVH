@@ -1,4 +1,3 @@
-// Random dimensions and data (run with many seeds).
 class test_random extends test_base;
 
    `uvm_component_utils(test_random)
