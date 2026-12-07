@@ -17,7 +17,7 @@ class axil_driver extends uvm_driver #(axil_item);
    task run_phase(uvm_phase phase);
       reset_signals();
       @(posedge vif.rstn);
-      @(posedge vif.clk);
+      @(posedge vif.clk); // ceka rastucu ivicu
       forever begin
          seq_item_port.get_next_item(req);
          if (req.rw == WRITE) write_reg(req);
