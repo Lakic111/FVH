@@ -3,9 +3,9 @@ class axil_monitor extends uvm_monitor;
    `uvm_component_utils(axil_monitor)
 
    virtual interface axil_if vif;
-   uvm_analysis_port #(axil_item) item_collected_port;
+      uvm_analysis_port #(axil_item) item_collected_port; // salje item svima koji su povezani (scoreboard)
 
-   int cycle = 0;
+   int cycle = 0; //brojac takta 
 
    bit          aw_prev, w_prev;
    int          aw_cycle, w_cycle;
@@ -19,7 +19,7 @@ class axil_monitor extends uvm_monitor;
    order_e      cov_order;
 
    covergroup cg_dims;
-      option.per_instance = 1;
+      option.per_instance = 1; // pokrivenst se vodi za ovaj primerak posebno
       cp_img_w : coverpoint img_w {
          bins min = {1}; bins below = {[2:44]}; bins coarse = {45};
          bins above = {[46:89]}; bins max = {90};
@@ -37,7 +37,7 @@ class axil_monitor extends uvm_monitor;
          bins above = {[16:29]}; bins max = {30};
       }
       x_img_tmp : cross cp_img_w, cp_tmp_w {
-         ignore_bins impossible_min   = binsof(cp_img_w.min) && !binsof(cp_tmp_w.min);
+         ignore_bins impossible_min   = binsof(cp_img_w.min) && !binsof(cp_tmp_w.min); // nemoguce kombinacije za pokrivenost
          ignore_bins impossible_below = binsof(cp_img_w.below) &&
                                         (binsof(cp_tmp_w.above) || binsof(cp_tmp_w.max));
       }
@@ -128,6 +128,7 @@ class axil_monitor extends uvm_monitor;
       if (vif.arvalid === 1'b1 && vif.arready === 1'b1)
          rd_addr = vif.araddr;
 
+      // samo ako se transkacija desila procitaj je
       if (vif.rvalid === 1'b1 && vif.rready === 1'b1) begin
          it = axil_item::type_id::create("it");
          it.rw   = READ;
