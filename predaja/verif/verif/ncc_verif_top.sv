@@ -94,7 +94,7 @@ module ncc_verif_top;
 
    initial begin
       #50ms;
-      `uvm_fatal("TOP", "simulation did not finish in time")
+      `uvm_fatal("TOP", "simulation did not finish in time") //watchdog ako simulacija nije gotova za 50ms
    end
 
 endmodule : ncc_verif_top
