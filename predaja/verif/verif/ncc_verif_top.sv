@@ -1,4 +1,4 @@
-`timescale 1ns/1ps
+`timescale 1ns/1ps  //preciznost 1ps
 
 module ncc_verif_top;
 
