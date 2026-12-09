@@ -21,7 +21,7 @@ class axif_write_seq extends axif_base_seq;
          it.rw   = WRITE;
          it.addr = region * 32768 + (word + pos) * 4;
          it.len  = k;
-         it.data = new[k];
+         it.data = new[k]; //alocira prostor u data za k reci
          for (int i = 0; i < k; i++) it.data[i] = d[pos + i];
          it.strb = strb;
          if (!it.randomize() with { order == ord; })
